@@ -49,3 +49,18 @@ Ver [`ARQUITETURA.md`](./ARQUITETURA.md) para o fluxo completo, o schema do banc
 ---
 
 *Projeto Âncora 3 — Diário Técnico DevOS-Rodrigo — Bloco 3 (FastAPI) / Ciclo 2 — Web e Backend.*
+
+## Decisões e aprendizados
+
+> Projeto de estudo do meu percurso de transição para engenharia de software. As decisões abaixo foram registradas no meu diário técnico no dia em que o projeto foi construído.
+
+- **Duas queries no `/relatorio`, não uma.** Uma agrupada por tipo (`GROUP BY`) para o detalhamento, outra sem agrupar para o total geral. Dava para somar os subtotais em Python a partir do resultado agrupado, mas seria mais frágil com float — deixei a soma com o banco.
+- **`SUM()` numa tabela vazia devolve `NULL`, não `0`.** Em Python isso vira `None` e quebra qualquer conta aritmética. Resolvido com `totais["total_aquisicao"] or 0`. Não era óbvio para mim — apareceu ao testar a carteira vazia.
+- **Carteira vazia é estado válido, não bug.** Sem blindagem, `0/0` levanta `ZeroDivisionError` e o FastAPI devolve um 500 genérico para quem chamou. Com a guarda, devolve 200 com zeros. Testei os dois casos ao vivo: carteira com três tipos (misturando lucro e prejuízo) e carteira vazia.
+- **A API entrega informação calculada, não dado cru.** O `/relatorio` já devolve totais, lucro e percentual de retorno, em vez de obrigar quem consome a refazer a conta do lado de fora.
+- **`HTTPException` com 404 em vez de devolver `None`.** Um recurso que não existe precisa dizer isso no status, não devolver "sucesso" com corpo vazio.
+- **Arquivos separados por responsabilidade** — `main.py` (rotas), `models.py` (validação Pydantic), `database.py` (conexão e schema).
+
+### Cuidados na publicação
+
+Criei o `.git` isolado dentro da pasta do projeto antes de qualquer commit, para o projeto não ser engolido pelo repositório do meu vault de estudos. O `.gitignore` exclui `venv/`, `__pycache__/` e o próprio `investimentos.db` — dado gerado em tempo de execução não se versiona.
