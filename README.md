@@ -25,12 +25,28 @@ Projeto Âncora 3 — fecha o Bloco 3 (FastAPI) e o Ciclo 2 (Web e Backend) inte
 
 ```bash
 python -m venv venv
-.\venv\Scripts\Activate.ps1
-pip install fastapi uvicorn
+.\venv\Scripts\Activate.ps1   # no Linux/macOS: source venv/bin/activate
+pip install -r requirements.txt
 uvicorn main:app --reload
 ```
 
 Depois, acesse `http://127.0.0.1:8000/docs` pra testar tudo pela interface Swagger automática.
+
+## Testes automatizados
+
+```bash
+pip install -r requirements-dev.txt
+pytest -v
+```
+
+São 16 testes com `pytest` e o `TestClient` do FastAPI, em `tests/`:
+
+- CRUD completo, incluindo os 404 de buscar, atualizar e remover um id que não existe.
+- Validação do Pydantic: corpo incompleto ou valor não numérico devolve 422.
+- Filtro `?tipo=` na listagem.
+- `/relatorio` com carteira vazia (200 com zeros, sem divisão por zero) e com carteira mista de lucro e prejuízo, conferindo totais, lucro, percentual e agregação por tipo.
+
+Cada teste roda com um banco SQLite novo em pasta temporária, então o `investimentos.db` local nunca é alterado. O GitHub Actions roda a suíte a cada push na `main` e em cada pull request (`.github/workflows/testes.yml`).
 
 ## Conceitos aplicados
 

@@ -1,0 +1,13 @@
+# Configuração de deploy no Render (plano gratuito).
+# Em Render > New > Blueprint, escolha este repositório: o serviço é criado a partir deste arquivo.
+services:
+  - type: web
+    name: api-relatorio-investimentos
+    runtime: python
+    plan: free
+    buildCommand: pip install -r requirements.txt
+    startCommand: uvicorn main:app --host 0.0.0.0 --port $PORT
+    healthCheckPath: /
+    envVars:
+      - key: PYTHON_VERSION
+        value: "3.12.8"
