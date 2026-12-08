@@ -32,6 +32,8 @@ uvicorn main:app --reload
 
 Depois, acesse `http://127.0.0.1:8000/docs` pra testar tudo pela interface Swagger automática.
 
+A página `/docs` usa a mesma identidade visual do meu [portfólio](https://rgoliveira-dev.github.io/): paleta escura, fontes IBM Plex e favicon próprios (em `static/`). Ela traz um roteiro de teste em 3 passos, os endpoints agrupados (Investimentos, Relatório e Sobre) e exemplos já preenchidos no corpo das requisições e na resposta do relatório. As mudanças são só de documentação: nenhum endpoint mudou de comportamento.
+
 ## Testes automatizados
 
 ```bash
