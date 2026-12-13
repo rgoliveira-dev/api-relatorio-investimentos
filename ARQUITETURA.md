@@ -8,7 +8,10 @@ Projeto Âncora 3 (Bloco 3 — FastAPI). Fecha o Ciclo 2 inteiro: junta HTTP/API
 api-relatorio/
 ├── main.py         → rotas (usa models.py e database.py)
 ├── models.py       → validação (Investimento, Pydantic)
-├── database.py     → conexão e schema (sqlite3)
+├── database.py     → conexão e schema (sqlite3 local, Postgres quando há DATABASE_URL)
+├── static/         → página inicial, tema do /docs, fontes e favicon
+├── tests/          → testes automatizados (pytest)
+├── .github/workflows/testes.yml → roda os testes em SQLite e em Postgres a cada push
 └── investimentos.db → arquivo do banco (gerado em runtime, não versionado)
 ```
 
@@ -72,7 +75,15 @@ A partir dos totais, calcula `lucro = total_atual - total_aquisicao` e `percentu
 
 - Trocar `sqlite3` puro por SQLAlchemy — mesmo modelo de dados, camada de abstração mais robusta.
 - Autenticação (API keys, do Bloco 2) pra proteger as rotas de escrita.
-- Deploy real (Render, Railway) — a API sai do `localhost` e vira um link acessível de qualquer lugar.
+- ~~Deploy real~~ feito em dezembro de 2026, na Vercel: https://api-relatorio-investimentos.vercel.app (ver a seção abaixo).
+
+## Evolução: testes, Postgres e deploy (dezembro de 2026)
+
+- **Testes automatizados:** 20 testes com pytest e o `TestClient` do FastAPI cobrem CRUD, validação (422), 404, filtro por tipo, relatório, páginas e a ordem da listagem. Cada teste usa um banco novo, então nenhum depende do outro.
+- **Dois bancos, um código só:** sem `DATABASE_URL`, a API usa SQLite como antes. Com `DATABASE_URL` (ou `POSTGRES_URL`), `database.py` conecta no Postgres com psycopg e adapta as diferenças: placeholder `?` vira `%s`, e o `id` do INSERT vem de `RETURNING id` em vez de `lastrowid`. As rotas não mudaram.
+- **Por que Postgres no deploy:** na Vercel cada requisição pode cair numa instância diferente, e cada instância tinha o próprio SQLite em `/tmp`. Um investimento cadastrado sumia na listagem seguinte. Um banco compartilhado (Neon Postgres, integração da Vercel) resolveu.
+- **`ORDER BY` explícito:** SQLite costuma devolver as linhas na ordem do `id`, Postgres não garante ordem nenhuma (um registro atualizado ia para o fim). A listagem passou a usar `ORDER BY id` e o relatório `ORDER BY tipo`, com teste cobrindo o caso.
+- **CI:** o workflow sobe um Postgres 16 como serviço e roda a mesma suíte nos dois bancos.
 
 ---
 
