@@ -105,10 +105,14 @@ def documentacao():
     )
     return HTMLResponse(html)
 
+# Robôs que montam a prévia de links (LinkedIn, WhatsApp etc.) nem sempre pedem HTML.
+ROBOS_DE_PREVIA = ("linkedinbot", "facebookexternalhit", "twitterbot", "slackbot", "whatsapp", "telegrambot", "discordbot")
+
 @app.get("/", tags=["Sobre"], summary="Boas-vindas")
 def home(request: Request):
     # Quem abre o link no navegador vê a página inicial; quem chama a API recebe JSON.
-    if "text/html" in request.headers.get("accept", ""):
+    agente = request.headers.get("user-agent", "").lower()
+    if "text/html" in request.headers.get("accept", "") or any(robo in agente for robo in ROBOS_DE_PREVIA):
         return HTMLResponse(PAGINA_INICIAL)
     return {"message": "Minha primeira API rodando!"}
 
