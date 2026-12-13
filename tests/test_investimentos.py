@@ -83,3 +83,13 @@ def test_remover_investimento(client, investimento):
 def test_remover_inexistente_devolve_404(client):
     resposta = client.delete("/investimentos/999")
     assert resposta.status_code == 404
+
+
+def test_listagem_mantem_ordem_de_cadastro_apos_atualizacao(client, investimento):
+    """No Postgres, um UPDATE muda a posição física da linha; a listagem usa ORDER BY id."""
+    for nome in ["A", "B", "C"]:
+        client.post("/investimentos", json={**investimento, "nome": nome})
+    client.put("/investimentos/1", json={**investimento, "nome": "A", "valor_atual": 1.0})
+
+    nomes = [item["nome"] for item in client.get("/investimentos").json()]
+    assert nomes == ["A", "B", "C"]
