@@ -1,0 +1,109 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>API Relatório de Investimentos · Rodrigo Guimarães Oliveira</title>
+  <meta name="description" content="API REST em Python com FastAPI: registre investimentos e receba a carteira consolidada com totais, lucro e retorno por tipo de ativo.">
+  <meta name="theme-color" content="#11151c">
+  <link rel="icon" href="/static/favicon.svg" type="image/svg+xml">
+  <link rel="preload" href="/static/fonts/ibm-plex-sans-latin-400-normal.woff2" as="font" type="font/woff2" crossorigin>
+  <link rel="preload" href="/static/fonts/ibm-plex-sans-latin-600-normal.woff2" as="font" type="font/woff2" crossorigin>
+  <link rel="stylesheet" href="/static/inicio.css">
+</head>
+<body>
+  <header class="topo">
+    <a class="marca" href="https://rgoliveira-dev.github.io/">
+      <img src="/static/favicon.svg" alt="" width="28" height="28">
+      <span>rgoliveira-dev</span>
+    </a>
+    <nav aria-label="Links principais">
+      <a href="/docs">Documentação</a>
+      <a href="https://github.com/rgoliveira-dev/api-relatorio-investimentos">GitHub</a>
+    </nav>
+  </header>
+
+  <main>
+    <section class="hero" aria-labelledby="titulo">
+      <div class="hero-texto">
+        <p class="rotulo">Projeto de estudo · Back-end Python</p>
+        <h1 id="titulo">Sua carteira de investimentos, consolidada em uma chamada.</h1>
+        <p class="lead">
+          Uma API REST que registra cada aplicação e devolve o que importa:
+          quanto foi investido, quanto vale hoje e o retorno de cada tipo de ativo.
+        </p>
+        <div class="acoes">
+          <a class="botao botao-principal" href="/docs">Testar a API</a>
+          <a class="botao botao-secundario" href="https://github.com/rgoliveira-dev/api-relatorio-investimentos">Ver o código</a>
+        </div>
+        <p class="aviso">{{AVISO}}</p>
+      </div>
+
+      <figure class="cartao-relatorio" aria-label="Exemplo de resposta da rota GET /relatorio">
+        <figcaption>
+          <span class="metodo">GET</span>
+          <code>/relatorio</code>
+          <span class="exemplo">exemplo</span>
+        </figcaption>
+        <dl class="totais">
+          <div><dt>Investido</dt><dd>R$ 5.000,00</dd></div>
+          <div><dt>Hoje</dt><dd>R$ 5.100,00</dd></div>
+          <div><dt>Retorno</dt><dd class="positivo">+2,00%</dd></div>
+        </dl>
+        <ul class="tipos">
+          <li>
+            <span class="tipo">renda_fixa</span>
+            <span class="barra"><span style="width: 32%"></span></span>
+            <span class="valor positivo">+10,0%</span>
+          </li>
+          <li>
+            <span class="tipo">fii</span>
+            <span class="barra"><span style="width: 32%"></span></span>
+            <span class="valor positivo">+10,0%</span>
+          </li>
+          <li>
+            <span class="tipo">acao</span>
+            <span class="barra"><span class="negativa" style="width: 36%"></span></span>
+            <span class="valor negativo">-10,0%</span>
+          </li>
+        </ul>
+      </figure>
+    </section>
+
+    <section class="passos" aria-labelledby="titulo-passos">
+      <h2 id="titulo-passos">Como testar em 3 passos</h2>
+      <ol>
+        <li>
+          <span class="numero">1</span>
+          <h3>Cadastre</h3>
+          <p>Em <code>POST /investimentos</code>, clique em <strong>Try it out</strong> e <strong>Execute</strong>. O exemplo já vem preenchido.</p>
+        </li>
+        <li>
+          <span class="numero">2</span>
+          <h3>Varie</h3>
+          <p>Registre outros ativos com tipos diferentes, como <code>acao</code> ou <code>fii</code>. Inclua um com prejuízo.</p>
+        </li>
+        <li>
+          <span class="numero">3</span>
+          <h3>Consolide</h3>
+          <p>Em <code>GET /relatorio</code>, veja totais, lucro e retorno da carteira e de cada tipo.</p>
+        </li>
+      </ol>
+      <a class="botao botao-principal" href="/docs">Abrir a documentação interativa</a>
+    </section>
+
+    <section class="stack" aria-label="Tecnologias">
+      <span>Python</span><span>FastAPI</span><span>Pydantic</span><span>SQLite</span><span>Postgres</span><span>pytest</span><span>GitHub Actions</span>
+    </section>
+  </main>
+
+  <footer class="rodape">
+    <p>Feito por <strong>Rodrigo Guimarães Oliveira</strong>, estudante de Engenharia de Software na FIAP.</p>
+    <p>
+      <a href="https://rgoliveira-dev.github.io/">Portfólio</a> ·
+      <a href="https://www.linkedin.com/in/rodrigo-guimar%C3%A3es-oliveira-a923b8412/">LinkedIn</a> ·
+      <a href="https://github.com/rgoliveira-dev">GitHub</a>
+    </p>
+  </footer>
+</body>
+</html>

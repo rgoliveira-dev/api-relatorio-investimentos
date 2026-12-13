@@ -1,14 +1,29 @@
+import os
 from pathlib import Path
 
-from fastapi import FastAPI, HTTPException
+from fastapi import FastAPI, HTTPException, Request
 from fastapi.openapi.docs import get_swagger_ui_html
 from fastapi.responses import HTMLResponse
 from fastapi.staticfiles import StaticFiles
 
 from models import Investimento
+import database
 from database import conectar, criar_tabela
 
 PASTA_STATIC = Path(__file__).parent / "static"
+
+if database.URL_POSTGRES:
+    AVISO_DADOS = (
+        "Os dados ficam em um banco Postgres compartilhado. Como esta é uma demonstração "
+        "pública, outras pessoas podem estar testando ao mesmo tempo."
+    )
+elif os.environ.get("VERCEL"):
+    AVISO_DADOS = (
+        "Modo demonstração: ainda sem banco compartilhado, os dados podem sumir "
+        "ou variar entre uma requisição e outra."
+    )
+else:
+    AVISO_DADOS = "Os dados ficam em SQLite, no arquivo investimentos.db."
 
 DESCRICAO = """
 API REST que registra uma carteira de investimentos e devolve um **relatório calculado**:
@@ -20,12 +35,15 @@ totais, lucro ou prejuízo e percentual de retorno, por tipo de ativo e da carte
 2. Repita com outros ativos: troque o `nome`, o `tipo` (`acao`, `fii`, `renda_fixa`...) e os valores. Vale registrar um com prejuízo.
 3. Abra **GET /relatorio** e clique em **Execute** para ver a carteira consolidada.
 
-Os dados ficam em SQLite. Em uma demonstração online, o banco pode ser zerado quando o servidor reinicia.
+{aviso}
 
-Feito por **Rodrigo Guimarães Oliveira** com Python, FastAPI, Pydantic e SQLite ·
+Feito por **Rodrigo Guimarães Oliveira** com Python, FastAPI, Pydantic, SQLite e Postgres ·
+[Página inicial](/) ·
 [Portfólio](https://rgoliveira-dev.github.io/) ·
 [Código no GitHub](https://github.com/rgoliveira-dev/api-relatorio-investimentos)
-"""
+""".format(aviso=AVISO_DADOS)
+
+PAGINA_INICIAL = (PASTA_STATIC / "inicio.html").read_text(encoding="utf-8").replace("{{AVISO}}", AVISO_DADOS)
 
 TAGS = [
     {"name": "Investimentos", "description": "Cadastro da carteira: criar, listar, buscar, atualizar e remover."},
@@ -88,7 +106,10 @@ def documentacao():
     return HTMLResponse(html)
 
 @app.get("/", tags=["Sobre"], summary="Boas-vindas")
-def home():
+def home(request: Request):
+    # Quem abre o link no navegador vê a página inicial; quem chama a API recebe JSON.
+    if "text/html" in request.headers.get("accept", ""):
+        return HTMLResponse(PAGINA_INICIAL)
     return {"message": "Minha primeira API rodando!"}
 
 @app.get("/sobre", tags=["Sobre"], summary="Sobre o autor e o projeto")
@@ -104,9 +125,9 @@ def listar_investimentos(tipo: str = None):
     conexao = conectar()
     cursor = conexao.cursor()
     if tipo:
-        cursor.execute("SELECT * FROM investimentos WHERE tipo = ?", (tipo,))
+        cursor.execute("SELECT * FROM investimentos WHERE tipo = ? ORDER BY id", (tipo,))
     else:
-        cursor.execute("SELECT * FROM investimentos")
+        cursor.execute("SELECT * FROM investimentos ORDER BY id")
     linhas = cursor.fetchall()
     conexao.close()
     return [dict(linha) for linha in linhas]
@@ -133,7 +154,7 @@ def criar_investimento(investimento: Investimento):
     conexao.commit()
     novo_id = cursor.lastrowid
     conexao.close()
-    return {"id": novo_id, **investimento.dict()}
+    return {"id": novo_id, **investimento.model_dump()}
 
 @app.put("/investimentos/{investimento_id}", tags=["Investimentos"], summary="Atualizar um investimento", responses=ERRO_404)
 def atualizar_investimento(investimento_id: int, investimento: Investimento):
@@ -148,7 +169,7 @@ def atualizar_investimento(investimento_id: int, investimento: Investimento):
     conexao.close()
     if linhas_afetadas == 0:
         raise HTTPException(status_code=404, detail="Investimento não encontrado")
-    return {"id": investimento_id, **investimento.dict()}
+    return {"id": investimento_id, **investimento.model_dump()}
 
 @app.delete("/investimentos/{investimento_id}", status_code=204, tags=["Investimentos"], summary="Remover um investimento", responses=ERRO_404)
 def remover_investimento(investimento_id: int):
@@ -170,6 +191,7 @@ def relatorio():
         SELECT tipo, COUNT(*) AS quantidade, SUM(valor_aquisicao) AS total_aquisicao, SUM(valor_atual) AS total_atual
         FROM investimentos
         GROUP BY tipo
+        ORDER BY tipo
     """)
     por_tipo = [dict(linha) for linha in cursor.fetchall()]
 
