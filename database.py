@@ -1,6 +1,8 @@
+import os
 import sqlite3
 
-NOME_BANCO = "investimentos.db"
+# Na Vercel só a pasta /tmp aceita escrita (e é zerada de tempos em tempos).
+NOME_BANCO = "/tmp/investimentos.db" if os.environ.get("VERCEL") else "investimentos.db"
 
 def conectar():
     conexao = sqlite3.connect(NOME_BANCO)
